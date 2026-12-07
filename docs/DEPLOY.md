@@ -42,7 +42,7 @@ Lokalnie: skopiuj te same klucze do `.env` (wzór: `.env.example`), żeby Turnst
 - **Turnstile na produkcji działa w trybie fail-closed**: bez `TURNSTILE_SECRET_KEY` (gdy `VERCEL_ENV=production`) każde zgłoszenie dostaje 503 i w logach pojawia się błąd `[turnstile] TURNSTILE_SECRET_KEY missing in production`. Na produkcji serwer sprawdza też `hostname` (apex lub `www` z `NEXT_PUBLIC_SITE_URL`) i `action` (`contact` / `brief`) z odpowiedzi Cloudflare. Lokalnie i na preview brak klucza pomija captchę.
 - **Brevo na produkcji**: bez kluczy formularz zwraca 500 (żadnego udawanego sukcesu). Logi nie zawierają imienia, e-maila ani telefonu.
 - **Autoodpowiedzi** idą na adres wpisany w formularzu, więc nie zawierają żadnego tekstu od nadawcy (ani imienia, ani treści, ani nazw plików). Inaczej formularz służyłby do wysyłania spamu z naszej domeny. Dodatkowo maks. 2 autoodpowiedzi na adres na godzinę (licznik w pamięci).
-- **Limit zapytań w kodzie** (`src/lib/rate-limit.ts`) liczy w pamięci jednej instancji funkcji, więc to tylko dodatkowa warstwa. Właściwy limit daje reguła Vercel Firewall:
+- **Limit zapytań w kodzie** (`src/lib/rate-limit.ts`) liczy w pamięci jednej instancji funkcji, więc to tylko dodatkowa warstwa. Właściwy limit daje reguła Vercel Firewall (aktywna od 2026-12-07; CLI: `vercel firewall rules list -p my-buisness-card`). Ręczne odtworzenie w panelu:
 
   Vercel → projekt `my-buisness-card` → **Firewall** → **Configure** → **New Rule**:
   - Name: `Rate limit form APIs`

@@ -32,8 +32,7 @@
 
 ## 3. Akcje dla właściciela
 
-- Vercel Firewall: dodać regułę limitu zapytań dla formularzy (instrukcja krok po kroku: `docs/DEPLOY.md`, sekcja „Zabezpieczenia formularzy”). Agent nie ma uprawnień do zmiany Firewall przez API (403).
-- Scalić PR `fix/contact-form-hardening` (zabezpieczenia formularzy); po wdrożeniu wysłać próbną wiadomość z formularza kontaktowego i briefu (mail w skrzynce + krótka autoodpowiedź bez cytatu).
+- Sprawdzić w skrzynce testową wiadomość z formularza kontaktowego z 2026-12-07 („Test Claude”) i autoodpowiedź (ma być bez imienia i bez cytatu wiadomości).
 
 - Wizytówka: opinie od prawdziwych klientów (planowane ≥ 4), bez zachęt.
 - Strona WWW wizytówki → `https://piotrkulbacki.com/de/services` (strona jest już na produkcji).
@@ -59,5 +58,6 @@ Etapy (szczegóły w `docs/SEO-encje-wdrozenie.md`, sekcja 2):
 
 ## 5. Inne otwarte sprawy
 
-- Zabezpieczenia formularzy (2026-12-07, PR `fix/contact-form-hardening`): Turnstile fail-closed na produkcji z kontrolą `hostname`/`action`, autoodpowiedzi bez tekstu nadawcy i z limitem na adres, odrzucanie znaków sterujących w imieniu/telefonie, limit długości tokenu, logi bez danych osobowych. Zostało: reguła Vercel Firewall (sekcja 3) i test po wdrożeniu.
+- Zabezpieczenia formularzy na produkcji od 2026-12-07 (PR #21): Turnstile fail-closed z kontrolą `hostname`/`action`, autoodpowiedzi bez tekstu nadawcy i z limitem na adres, odrzucanie znaków sterujących, limit długości tokenu, logi bez danych osobowych. Reguła Vercel Firewall „Rate limit form APIs” (5 POST/60 s na IP dla `/api/contact|brief|reply`) opublikowana przez Vercel CLI. Testy produkcyjne: brak tokenu → 400, 6. zapytanie → 429 z Firewall, pełny formularz z Turnstile → „Wiadomość wysłana”, brak błędów w logach. Brief nie był testowany na żywo (ten sam mechanizm).
+- CI: 2026-12-07 build w GitHub Actions raz padł na pobieraniu czcionki Google (`next/font/google`, Syne); ponowne uruchomienie przeszło. Przy powtórkach rozważyć czcionki lokalne (`next/font/local`).
 - Opcjonalnie: osobny `REPLY_FORM_SECRET` na Vercelu (teraz linki „Odpowiedz” podpisuje `BREVO_API_KEY`; zmiana klucza Brevo unieważni stare linki).
