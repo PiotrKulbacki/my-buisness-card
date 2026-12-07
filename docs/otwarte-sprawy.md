@@ -32,7 +32,6 @@
 
 ## 3. Akcje dla właściciela
 
-- Sprawdzić w skrzynce testową wiadomość z formularza kontaktowego z 2026-12-07 („Test Claude”) i autoodpowiedź (ma być bez imienia i bez cytatu wiadomości).
 
 - Wizytówka: opinie od prawdziwych klientów (planowane ≥ 4), bez zachęt.
 - Strona WWW wizytówki → `https://piotrkulbacki.com/de/services` (strona jest już na produkcji).
@@ -58,6 +57,6 @@ Etapy (szczegóły w `docs/SEO-encje-wdrozenie.md`, sekcja 2):
 
 ## 5. Inne otwarte sprawy
 
-- Zabezpieczenia formularzy na produkcji od 2026-12-07 (PR #21): Turnstile fail-closed z kontrolą `hostname`/`action`, autoodpowiedzi bez tekstu nadawcy i z limitem na adres, odrzucanie znaków sterujących, limit długości tokenu, logi bez danych osobowych. Reguła Vercel Firewall „Rate limit form APIs” (5 POST/60 s na IP dla `/api/contact|brief|reply`) opublikowana przez Vercel CLI. Testy produkcyjne: brak tokenu → 400, 6. zapytanie → 429 z Firewall, pełny formularz z Turnstile → „Wiadomość wysłana”, brak błędów w logach. Brief nie był testowany na żywo (ten sam mechanizm).
+- Zabezpieczenia formularzy na produkcji od 2026-12-07 (PR #21): Turnstile fail-closed z kontrolą `hostname`/`action`, autoodpowiedzi bez tekstu nadawcy i z limitem na adres, odrzucanie znaków sterujących, limit długości tokenu, logi bez danych osobowych. Reguła Vercel Firewall „Rate limit form APIs” (5 POST/60 s na IP dla `/api/contact|brief|reply`) opublikowana przez Vercel CLI. Testy produkcyjne: brak tokenu → 400, 6. zapytanie → 429 z Firewall, pełny formularz z Turnstile → „Wiadomość wysłana”, brak błędów w logach; właściciel potwierdził odbiór maila i autoodpowiedzi (2026-12-07). Brief nie był testowany na żywo (ten sam mechanizm).
 - CI: 2026-12-07 build w GitHub Actions raz padł na pobieraniu czcionki Google (`next/font/google`, Syne); ponowne uruchomienie przeszło. Przy powtórkach rozważyć czcionki lokalne (`next/font/local`).
 - Opcjonalnie: osobny `REPLY_FORM_SECRET` na Vercelu (teraz linki „Odpowiedz” podpisuje `BREVO_API_KEY`; zmiana klucza Brevo unieważni stare linki).
