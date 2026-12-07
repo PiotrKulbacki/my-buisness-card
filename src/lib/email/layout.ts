@@ -165,7 +165,3 @@ export function wrapEmailHtml(params: WrapEmailHtmlParams): string {
 export function mutedParagraphHtml(text: string, marginTop = 24): string {
   return `<p style="margin:${marginTop}px 0 0;font-size:14px;color:${EMAIL_BRAND.muted};">${escapeHtml(text)}</p>`;
 }
-
-export function quoteBoxHtml(innerHtml: string): string {
-  return `<div style="margin:0 0 20px;padding:14px 16px;background:${EMAIL_BRAND.quoteBg};border-radius:10px;border:1px solid ${EMAIL_BRAND.border};">${innerHtml}</div>`;
-}

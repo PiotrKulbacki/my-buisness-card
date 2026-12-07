@@ -734,7 +734,7 @@ export function BriefForm() {
               <Turnstile
                 ref={turnstileRef}
                 siteKey={siteKey}
-                options={{ theme: "dark", size: "flexible" }}
+                options={{ theme: "dark", size: "flexible", action: "brief" }}
                 onSuccess={updateTurnstileToken}
                 onExpire={() => updateTurnstileToken(null)}
                 onError={() => updateTurnstileToken(null)}

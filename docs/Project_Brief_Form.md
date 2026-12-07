@@ -47,12 +47,12 @@ Trasa: `/{locale}/contact` ([`src/app/[locale]/contact/page.tsx`](../src/app/[lo
 | locale    | auto               | z `useLocale()`                           |
 | Turnstile | gdy skonfigurowany | widget dark / flexible                    |
 
-Przepływ: walidacja Zod (klient **i** serwer — schemat zduplikowany) → `POST /api/contact` → rate limit `5/60s` in-memory (`contact:{ip}`) → honeypot → Turnstile → Brevo.
+Przepływ: walidacja Zod (klient **i** serwer — schemat zduplikowany) → `POST /api/contact` → limit Vercel Firewall + rate limit `5/60s` in-memory (`contact:{ip}`) → honeypot → Turnstile (na produkcji fail-closed, sprawdza `hostname` i `action`) → Brevo. Szczegóły zabezpieczeń: `docs/DEPLOY.md`.
 
 Maile ([`src/lib/email/`](../src/lib/email/)):
 
 1. **Inbox** na `CONTACT_TO_EMAIL` — HTML z `wrapEmailHtml`, CTA „Odpowiedz w szablonie” (podpisany link na `/{locale}/reply`), `replyTo` = nadawca.
-2. **Auto-reply** do klienta — potwierdzenie + cytat wiadomości; błąd auto-reply **nie** psuje requestu.
+2. **Auto-reply** do klienta — samo potwierdzenie, **bez** imienia i cytatu wiadomości (ochrona przed użyciem formularza do spamu); maks. 2 na adres na godzinę; błąd auto-reply **nie** psuje requestu.
 
 UX: toast (Sonner) wyłącznie — bez błędów pod polami. Submit: `loading` + disabled + spinner na `Button`. Sukces: toast + **redirect na `/`**.
 
@@ -271,8 +271,8 @@ Przy okazji (nie blokuje briefu): wyciągnąć schema kontaktu do `src/lib/schem
 - Brak bazy — uporządkowanie = HTML maila (sekcje jak kroki) + plain text. Żadnego CMS / inboxa w appce (zakaz autonomicznego rozszerzania zakresu).
 - Nowe buildery: `buildBriefInboxEmail`, `buildBriefAutoReplyEmail` na `wrapEmailHtml`.
 - Inbox: subject np. „Brief projektu: {name}”; CTA „Odpowiedz w szablonie”; `replyTo` = klient.
-- Auto-reply: podziękowanie + skrót odpowiedzi + informacja 1–2 dni robocze.
-- Oba maile (`buildBriefRows`) zawierają **tylko wypełnione pola** — bez wierszy „Nie podano”. Podsumowanie na stronie (krok 5) nadal pokazuje wszystkie pola.
+- Auto-reply: podziękowanie + informacja 1–2 dni robocze, **bez** imienia i skrótu odpowiedzi (adres odbiorcy pochodzi z formularza, więc mail nie może powtarzać tekstu nadawcy).
+- Mail do skrzynki (`buildBriefRows`) zawiera **tylko wypełnione pola** — bez wierszy „Nie podano”. Podsumowanie na stronie (krok 5) nadal pokazuje wszystkie pola.
 - Copy: `messages/*/email.briefInbox` i `email.briefAutoReply` (5 locale).
 
 Env: te same `BREVO_*`, `CONTACT_TO_EMAIL`, Turnstile — bez nowych sekretów.
@@ -283,7 +283,7 @@ Env: te same `BREVO_*`, `CONTACT_TO_EMAIL`, Turnstile — bez nowych sekretów.
 - Reguły wspólne dla klienta i serwera: `src/lib/attachments.ts` - max 3 pliki, 3 MB na plik, 4 MB łącznie (poniżej limitu 4,5 MB body funkcji Vercel). Dokumenty i GIF-y idą bez zmian.
 - Zdjęcia (JPG/PNG/WEBP, do 10 MB przed kompresją) są kompresowane w przeglądarce przez `<canvas>`: `src/lib/image-optimize.ts`.
 - Serwer (`/api/brief`): ponowna walidacja liczby, rozszerzeń i rozmiarów, sprawdzenie sygnatury pliku (magic bytes), oczyszczenie nazwy pliku. Typ MIME od klienta nie jest brany pod uwagę.
-- Pliki nie są zapisywane - trafiają jako załączniki maila Brevo do skrzynki; nazwy pojawiają się w mailu i w auto-reply.
+- Pliki nie są zapisywane - trafiają jako załączniki maila Brevo do skrzynki; nazwy pojawiają się tylko w mailu do skrzynki.
 - UI: natywny `<input type="file">` jest ukryty (`sr-only`) w `<label>` z własnym przyciskiem „Wybierz pliki” z i18n — tekst natywnego pola („Wybierz pliki” / „Nie wybrano pliku”) zależy od języka przeglądarki, nie strony. Label przyjmuje też drag & drop.
 - Pole załączników i widget Turnstile mają tę samą szerokość: `w-full max-w-sm` (na mobile pełna szerokość).
 

@@ -8,9 +8,9 @@ import {
 import { getContactInbox, isEmailConfigured, sendTransactionalEmail } from "@/lib/brevo";
 import { buildBriefAutoReplyEmail } from "@/lib/email/brief-auto-reply";
 import { buildBriefInboxEmail } from "@/lib/email/brief-inbox";
-import { getClientIp, rateLimit } from "@/lib/rate-limit";
+import { AUTO_REPLY_LIMIT, getClientIp, rateLimit } from "@/lib/rate-limit";
 import { briefPayloadSchema } from "@/lib/schemas/brief";
-import { isTurnstileConfigured, verifyTurnstileToken } from "@/lib/turnstile";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 
 export async function POST(request: Request) {
   try {
@@ -47,11 +47,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true });
     }
 
-    if (isTurnstileConfigured()) {
-      const captcha = await verifyTurnstileToken(parsed.data.turnstileToken, request);
-      if (!captcha.ok) {
-        return NextResponse.json({ error: "Captcha failed" }, { status: 400 });
-      }
+    const captcha = await verifyTurnstileToken(parsed.data.turnstileToken, request, "brief");
+    if (!captcha.ok) {
+      const status =
+        captcha.error === "not_configured" || captcha.error === "verify_failed" ? 503 : 400;
+      return NextResponse.json({ error: "Captcha failed" }, { status });
     }
 
     const uploadedFiles = formData
@@ -77,11 +77,13 @@ export async function POST(request: Request) {
     const attachmentNames = attachments.map((attachment) => attachment.name);
 
     if (!isEmailConfigured()) {
-      console.info("[brief]", {
-        name: parsed.data.name,
-        email: parsed.data.email,
+      if (process.env.VERCEL_ENV === "production") {
+        console.error("[brief] email not configured in production");
+        return NextResponse.json({ error: "Failed to send" }, { status: 500 });
+      }
+      console.info("[brief] mocked send", {
         projectType: parsed.data.projectType,
-        locale: parsed.data.locale,
+        locale: parsed.data.locale ?? null,
         attachments: attachmentNames.length,
       });
       return NextResponse.json({
@@ -112,7 +114,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Failed to send" }, { status: 500 });
     }
 
-    const autoReply = buildBriefAutoReplyEmail(parsed.data, attachmentNames);
+    // One confirmation per recipient per window, so the form cannot flood a third-party inbox.
+    if (!rateLimit(`auto-reply:${parsed.data.email.toLowerCase()}`, AUTO_REPLY_LIMIT).ok) {
+      return NextResponse.json({ ok: true });
+    }
+
+    const autoReply = buildBriefAutoReplyEmail({ locale: parsed.data.locale });
     const autoReplyResult = await sendTransactionalEmail({
       to: parsed.data.email,
       subject: autoReply.subject,

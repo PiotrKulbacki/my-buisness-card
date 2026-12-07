@@ -37,6 +37,21 @@ git push origin main
 
 Lokalnie: skopiuj te same klucze do `.env` (wzór: `.env.example`), żeby Turnstile i Brevo działały poza mockiem.
 
+### Zabezpieczenia formularzy (`/api/contact`, `/api/brief`, `/api/reply`)
+
+- **Turnstile na produkcji działa w trybie fail-closed**: bez `TURNSTILE_SECRET_KEY` (gdy `VERCEL_ENV=production`) każde zgłoszenie dostaje 503 i w logach pojawia się błąd `[turnstile] TURNSTILE_SECRET_KEY missing in production`. Na produkcji serwer sprawdza też `hostname` (apex lub `www` z `NEXT_PUBLIC_SITE_URL`) i `action` (`contact` / `brief`) z odpowiedzi Cloudflare. Lokalnie i na preview brak klucza pomija captchę.
+- **Brevo na produkcji**: bez kluczy formularz zwraca 500 (żadnego udawanego sukcesu). Logi nie zawierają imienia, e-maila ani telefonu.
+- **Autoodpowiedzi** idą na adres wpisany w formularzu, więc nie zawierają żadnego tekstu od nadawcy (ani imienia, ani treści, ani nazw plików). Inaczej formularz służyłby do wysyłania spamu z naszej domeny. Dodatkowo maks. 2 autoodpowiedzi na adres na godzinę (licznik w pamięci).
+- **Limit zapytań w kodzie** (`src/lib/rate-limit.ts`) liczy w pamięci jednej instancji funkcji, więc to tylko dodatkowa warstwa. Właściwy limit daje reguła Vercel Firewall:
+
+  Vercel → projekt `my-buisness-card` → **Firewall** → **Configure** → **New Rule**:
+  - Name: `Rate limit form APIs`
+  - If: **Request Path** _matches expression_ `^/api/(contact|brief|reply)$` **AND** **Method** _equals_ `POST`
+  - Then: **Rate Limit**, Fixed Window, **60 s**, **5** requests, key **IP**, action **429 (Rate Limit)**
+  - **Save**, potem **Review Changes** → **Publish**.
+
+  Test: 6 szybkich POST-ów z tego samego IP do `/api/contact` → szósty dostaje 429.
+
 ### Brevo — weryfikacja domeny (raz)
 
 1. Brevo → **Senders, Domains & Dedicated IPs** → dodaj `piotrkulbacki.com`

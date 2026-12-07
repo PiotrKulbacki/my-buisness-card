@@ -170,7 +170,7 @@ export function ContactForm() {
           <Turnstile
             ref={turnstileRef}
             siteKey={siteKey}
-            options={{ theme: "dark", size: "flexible" }}
+            options={{ theme: "dark", size: "flexible", action: "contact" }}
             onSuccess={setTurnstileToken}
             onExpire={() => setTurnstileToken(null)}
             onError={() => setTurnstileToken(null)}

@@ -46,7 +46,11 @@ export async function POST(request: Request) {
     }
 
     if (!isEmailConfigured()) {
-      console.info("[reply]", { to: token.to, source: token.source, locale: token.locale });
+      if (process.env.VERCEL_ENV === "production") {
+        console.error("[reply] email not configured in production");
+        return NextResponse.json({ error: "Failed to send" }, { status: 500 });
+      }
+      console.info("[reply] mocked send", { source: token.source, locale: token.locale });
       return NextResponse.json({ ok: true, mocked: true });
     }
 
