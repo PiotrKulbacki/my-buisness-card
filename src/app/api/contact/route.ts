@@ -3,9 +3,9 @@ import { siteConfig } from "@/config/site";
 import { getContactInbox, isEmailConfigured, sendTransactionalEmail } from "@/lib/brevo";
 import { buildContactAutoReplyEmail } from "@/lib/email/contact-auto-reply";
 import { buildContactInboxEmail } from "@/lib/email/contact-inbox";
-import { getClientIp, rateLimit } from "@/lib/rate-limit";
+import { AUTO_REPLY_LIMIT, getClientIp, rateLimit } from "@/lib/rate-limit";
 import { contactPayloadSchema } from "@/lib/schemas/contact";
-import { isTurnstileConfigured, verifyTurnstileToken } from "@/lib/turnstile";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 
 export async function POST(request: Request) {
   try {
@@ -30,20 +30,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true });
     }
 
-    if (isTurnstileConfigured()) {
-      const captcha = await verifyTurnstileToken(parsed.data.turnstileToken, request);
-      if (!captcha.ok) {
-        return NextResponse.json({ error: "Captcha failed" }, { status: 400 });
-      }
+    const captcha = await verifyTurnstileToken(parsed.data.turnstileToken, request, "contact");
+    if (!captcha.ok) {
+      const status =
+        captcha.error === "not_configured" || captcha.error === "verify_failed" ? 503 : 400;
+      return NextResponse.json({ error: "Captcha failed" }, { status });
     }
 
     if (!isEmailConfigured()) {
-      console.info("[contact]", {
-        name: parsed.data.name,
-        email: parsed.data.email,
-        phone: parsed.data.phone,
-        locale: parsed.data.locale,
-      });
+      if (process.env.VERCEL_ENV === "production") {
+        console.error("[contact] email not configured in production");
+        return NextResponse.json({ error: "Failed to send" }, { status: 500 });
+      }
+      console.info("[contact] mocked send", { locale: parsed.data.locale ?? null });
       return NextResponse.json({
         ok: true,
         mocked: true,
@@ -78,11 +77,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Failed to send" }, { status: 500 });
     }
 
-    const autoReply = buildContactAutoReplyEmail({
-      name: parsed.data.name,
-      message: parsed.data.message,
-      locale: parsed.data.locale,
-    });
+    // One confirmation per recipient per window, so the form cannot flood a third-party inbox.
+    if (!rateLimit(`auto-reply:${parsed.data.email.toLowerCase()}`, AUTO_REPLY_LIMIT).ok) {
+      return NextResponse.json({ ok: true });
+    }
+
+    const autoReply = buildContactAutoReplyEmail({ locale: parsed.data.locale });
 
     const autoReplyResult = await sendTransactionalEmail({
       to: parsed.data.email,

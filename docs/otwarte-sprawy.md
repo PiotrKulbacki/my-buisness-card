@@ -32,6 +32,9 @@
 
 ## 3. Akcje dla właściciela
 
+- Vercel Firewall: dodać regułę limitu zapytań dla formularzy (instrukcja krok po kroku: `docs/DEPLOY.md`, sekcja „Zabezpieczenia formularzy”). Agent nie ma uprawnień do zmiany Firewall przez API (403).
+- Scalić PR `fix/contact-form-hardening` (zabezpieczenia formularzy); po wdrożeniu wysłać próbną wiadomość z formularza kontaktowego i briefu (mail w skrzynce + krótka autoodpowiedź bez cytatu).
+
 - Wizytówka: opinie od prawdziwych klientów (planowane ≥ 4), bez zachęt.
 - Strona WWW wizytówki → `https://piotrkulbacki.com/de/services` (strona jest już na produkcji).
 
@@ -56,4 +59,5 @@ Etapy (szczegóły w `docs/SEO-encje-wdrozenie.md`, sekcja 2):
 
 ## 5. Inne otwarte sprawy
 
-- Brak.
+- Zabezpieczenia formularzy (2026-12-07, PR `fix/contact-form-hardening`): Turnstile fail-closed na produkcji z kontrolą `hostname`/`action`, autoodpowiedzi bez tekstu nadawcy i z limitem na adres, odrzucanie znaków sterujących w imieniu/telefonie, limit długości tokenu, logi bez danych osobowych. Zostało: reguła Vercel Firewall (sekcja 3) i test po wdrożeniu.
+- Opcjonalnie: osobny `REPLY_FORM_SECRET` na Vercelu (teraz linki „Odpowiedz” podpisuje `BREVO_API_KEY`; zmiana klucza Brevo unieważni stare linki).

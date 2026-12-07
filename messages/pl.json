@@ -461,9 +461,8 @@
     },
     "autoReply": {
       "subject": "Dziękuję - otrzymałem Twoją wiadomość",
-      "greeting": "Cześć {name},",
+      "greeting": "Cześć,",
       "body": "Dziękuję za kontakt. Otrzymałem Twoją wiadomość i odpowiem zwykle w ciągu 1–2 dni roboczych.",
-      "messageLabel": "Twoja wiadomość:",
       "signOff": "Pozdrawiam,\n{name}",
       "footerNote": "To automatyczne potwierdzenie. Jeśli potrzebujesz czegoś innego, nie odpowiadaj na tę wiadomość - odezwę się z mojego adresu."
     },
@@ -475,9 +474,8 @@
     },
     "briefAutoReply": {
       "subject": "Dziękuję - otrzymałem Twoje zapytanie",
-      "greeting": "Cześć {name},",
+      "greeting": "Cześć,",
       "body": "Dziękuję za opis projektu. Przeczytam Twoje odpowiedzi i odezwę się zwykle w ciągu 1–2 dni roboczych.",
-      "summaryLabel": "Twoje odpowiedzi:",
       "signOff": "Pozdrawiam,\n{name}",
       "footerNote": "To automatyczne potwierdzenie. Jeśli potrzebujesz czegoś innego, nie odpowiadaj na tę wiadomość - odezwę się z mojego adresu."
     },

@@ -461,9 +461,8 @@
     },
     "autoReply": {
       "subject": "Danke - ich habe Ihre Nachricht erhalten",
-      "greeting": "Hallo {name},",
+      "greeting": "Hallo,",
       "body": "Vielen Dank für Ihre Nachricht. Ich habe sie erhalten und antworte in der Regel innerhalb von 1–2 Werktagen.",
-      "messageLabel": "Ihre Nachricht:",
       "signOff": "Freundliche Grüße,\n{name}",
       "footerNote": "Dies ist eine automatische Bestätigung. Bitte antworten Sie nicht auf diese E-Mail, wenn Sie etwas anderes brauchen - ich melde mich von meiner Adresse."
     },
@@ -475,9 +474,8 @@
     },
     "briefAutoReply": {
       "subject": "Danke - ich habe Ihre Anfrage erhalten",
-      "greeting": "Hallo {name},",
+      "greeting": "Hallo,",
       "body": "Vielen Dank für die Projektbeschreibung. Ich lese Ihre Angaben und antworte in der Regel innerhalb von 1–2 Werktagen.",
-      "summaryLabel": "Ihre Angaben:",
       "signOff": "Freundliche Grüße,\n{name}",
       "footerNote": "Dies ist eine automatische Bestätigung. Bitte antworten Sie nicht auf diese E-Mail, wenn Sie etwas anderes brauchen - ich melde mich von meiner Adresse."
     },

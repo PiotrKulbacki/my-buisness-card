@@ -461,9 +461,8 @@
     },
     "autoReply": {
       "subject": "Gracias - he recibido tu mensaje",
-      "greeting": "Hola {name},",
+      "greeting": "Hola,",
       "body": "Gracias por escribirme. He recibido tu mensaje y normalmente respondo en 1–2 días laborables.",
-      "messageLabel": "Tu mensaje:",
       "signOff": "Un saludo,\n{name}",
       "footerNote": "Esta es una confirmación automática. No respondas a este email si necesitas otra cosa - te escribiré desde mi dirección."
     },
@@ -475,9 +474,8 @@
     },
     "briefAutoReply": {
       "subject": "Gracias - he recibido tu consulta",
-      "greeting": "Hola {name},",
+      "greeting": "Hola,",
       "body": "Gracias por describir el proyecto. Revisaré tus respuestas y suelo responder en 1–2 días laborables.",
-      "summaryLabel": "Tus respuestas:",
       "signOff": "Un saludo,\n{name}",
       "footerNote": "Esta es una confirmación automática. No respondas a este email si necesitas otra cosa - te escribiré desde mi dirección."
     },

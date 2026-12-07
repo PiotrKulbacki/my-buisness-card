@@ -461,9 +461,8 @@
     },
     "autoReply": {
       "subject": "Thanks - I received your message",
-      "greeting": "Hi {name},",
+      "greeting": "Hi,",
       "body": "Thank you for getting in touch. I received your message and will reply within 1–2 business days.",
-      "messageLabel": "Your message:",
       "signOff": "Best regards,\n{name}",
       "footerNote": "This is an automatic confirmation. Please do not reply to this email if you need something else - I will write back from my address."
     },
@@ -475,9 +474,8 @@
     },
     "briefAutoReply": {
       "subject": "Thanks - I received your enquiry",
-      "greeting": "Hi {name},",
+      "greeting": "Hi,",
       "body": "Thank you for outlining your project. I will review your answers and usually reply within 1–2 business days.",
-      "summaryLabel": "Your answers:",
       "signOff": "Best regards,\n{name}",
       "footerNote": "This is an automatic confirmation. Please do not reply to this email if you need something else - I will write back from my address."
     },

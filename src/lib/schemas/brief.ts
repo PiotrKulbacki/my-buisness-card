@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { locales } from "@/i18n/routing";
+import { singleLine } from "@/lib/schemas/fields";
+import { TURNSTILE_TOKEN_MAX_LENGTH } from "@/lib/turnstile-limits";
 
 export const projectTypes = ["website", "app", "shop", "card", "other"] as const;
 export const goalOptions = [
@@ -39,11 +41,14 @@ function blankToUndefined(value: unknown) {
 const optionalText = (max: number) =>
   z.preprocess(blankToUndefined, z.string().max(max).optional());
 
+const optionalLine = (max: number) =>
+  z.preprocess(blankToUndefined, singleLine(z.string().max(max)).optional());
+
 export const briefPayloadSchema = z.object({
-  name: z.string().trim().min(2).max(80),
-  company: optionalText(120),
-  email: z.string().trim().email(),
-  phone: optionalText(40),
+  name: singleLine(z.string().trim().min(2).max(80)),
+  company: optionalLine(120),
+  email: z.string().trim().email().max(254),
+  phone: optionalLine(40),
   currentWebsite: optionalText(500),
   projectType: z.enum(projectTypes),
   nameIdea1: optionalText(80),
@@ -62,9 +67,9 @@ export const briefPayloadSchema = z.object({
   translations: z.enum(translationOptions).optional(),
   integrations: z.array(z.enum(integrationOptions)).default([]),
   timeline: optionalText(500),
-  website: z.string().optional(),
+  website: z.string().max(200).optional(),
   locale: z.enum(locales).optional(),
-  turnstileToken: z.string().optional(),
+  turnstileToken: z.string().max(TURNSTILE_TOKEN_MAX_LENGTH).optional(),
 });
 
 export type BriefPayload = z.infer<typeof briefPayloadSchema>;
@@ -122,8 +127,8 @@ export const emptyBriefDraft = (): BriefDraftValues => ({
 });
 
 export const briefStep1Schema = z.object({
-  name: z.string().trim().min(2).max(80),
-  email: z.string().trim().email(),
+  name: singleLine(z.string().trim().min(2).max(80)),
+  email: z.string().trim().email().max(254),
   projectType: z.enum(projectTypes),
 });
 
