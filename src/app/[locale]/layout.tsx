@@ -1,7 +1,7 @@
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { Geist, Geist_Mono, Syne } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Footer } from "@/components/layout/Footer";
@@ -13,20 +13,24 @@ import { siteConfig } from "@/config/site";
 import { brandShareImage, buildPageMetadata } from "@/lib/seo";
 import "../globals.css";
 
-const geistSans = Geist({
+// Self-hosted fonts (subset to Latin + Latin Extended, OFL licences next to the files),
+// so the build no longer downloads them from Google Fonts.
+const geistSans = localFont({
+  src: "../fonts/Geist-Variable.woff2",
   variable: "--font-geist-sans",
-  subsets: ["latin", "latin-ext"],
+  weight: "100 900",
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "../fonts/GeistMono-Variable.woff2",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: "100 900",
 });
 
-const syne = Syne({
+const syne = localFont({
+  src: "../fonts/Syne-Variable.woff2",
   variable: "--font-syne",
-  subsets: ["latin", "latin-ext"],
-  weight: ["500", "600", "700"],
+  weight: "400 800",
 });
 
 type Props = {

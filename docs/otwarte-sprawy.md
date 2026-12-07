@@ -32,7 +32,6 @@
 
 ## 3. Akcje dla właściciela
 
-
 - Wizytówka: opinie od prawdziwych klientów (planowane ≥ 4), bez zachęt.
 - Strona WWW wizytówki → `https://piotrkulbacki.com/de/services` (strona jest już na produkcji).
 
@@ -58,5 +57,5 @@ Etapy (szczegóły w `docs/SEO-encje-wdrozenie.md`, sekcja 2):
 ## 5. Inne otwarte sprawy
 
 - Zabezpieczenia formularzy na produkcji od 2026-12-07 (PR #21): Turnstile fail-closed z kontrolą `hostname`/`action`, autoodpowiedzi bez tekstu nadawcy i z limitem na adres, odrzucanie znaków sterujących, limit długości tokenu, logi bez danych osobowych. Reguła Vercel Firewall „Rate limit form APIs” (5 POST/60 s na IP dla `/api/contact|brief|reply`) opublikowana przez Vercel CLI. Testy produkcyjne: brak tokenu → 400, 6. zapytanie → 429 z Firewall, pełny formularz z Turnstile → „Wiadomość wysłana”, brak błędów w logach; właściciel potwierdził odbiór maila i autoodpowiedzi (2026-12-07). Brief nie był testowany na żywo (ten sam mechanizm).
-- CI: 2026-12-07 build w GitHub Actions raz padł na pobieraniu czcionki Google (`next/font/google`, Syne); ponowne uruchomienie przeszło. Przy powtórkach rozważyć czcionki lokalne (`next/font/local`).
-- Opcjonalnie: osobny `REPLY_FORM_SECRET` na Vercelu (teraz linki „Odpowiedz” podpisuje `BREVO_API_KEY`; zmiana klucza Brevo unieważni stare linki).
+- Czcionki (Geist, Geist Mono, Syne) są w repo od 2026-12-07 (`src/app/fonts/`, `next/font/local`, podzbiór Latin + Latin Extended, licencje OFL obok plików). Build nie pobiera już niczego z Google Fonts (wcześniej CI raz padł na pobieraniu Syne). Cyrylica (`/uk`) jak dotąd z czcionki systemowej.
+- Opcjonalnie (akcja właściciela): osobny `REPLY_FORM_SECRET` na Vercelu. To klucz HMAC, którym serwer podpisuje link „Odpowiedz w szablonie” w mailu z formularza (strona `/pl/reply?t=…`, ważność 90 dni); nie pochodzi z żadnej usługi, generuje się go samemu: `openssl rand -base64 32`, wpis w Vercel → Settings → Environment Variables (Production, typ Sensitive), potem redeploy. Teraz linki podpisuje `BREVO_API_KEY`, więc zmiana klucza Brevo unieważnia stare linki; ustawienie `REPLY_FORM_SECRET` jednorazowo unieważni linki z maili wysłanych wcześniej.

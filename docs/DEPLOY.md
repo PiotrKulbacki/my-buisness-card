@@ -19,18 +19,18 @@ git push origin main
 3. **Root Directory:** zostaw puste (`.`) — **nie** ustawiaj `website`
 4. Env vars (opcjonalnie na preview, wymagane na prod z formularzem):
 
-| Name                             | Value                                                                                              |
-| -------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL`           | `https://piotrkulbacki.com`                                                                        |
-| `NEXT_PUBLIC_GA_MEASUREMENT_ID`  | opcjonalnie — GA4 `G-…` (tylko **production** + po zgodzie; Consent Mode v2 — `docs/Analytics.md`) |
-| `NEXT_PUBLIC_FACEBOOK_APP_ID`    | opcjonalnie — Meta App ID (`fb:app_id` w OG; `docs/SEO.md`)                                        |
-| `BREVO_API_KEY`                  | z Brevo → SMTP & API → API keys                                                                    |
-| `BREVO_FROM_EMAIL`               | `Piotr Kulbacki <kontakt@piotrkulbacki.com>` (domena verified)                                     |
-| `CONTACT_TO_EMAIL`               | `it.piotr.kulbacki@gmail.com` (skrzynka, w której czytasz)                                         |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key                                                                      |
-| `TURNSTILE_SECRET_KEY`           | Cloudflare Turnstile secret key                                                                    |
-| `NEXT_PUBLIC_UST_IDNR`           | USt-IdNr. (publiczny) — Impressum; **Production** + redeploy (`NEXT_PUBLIC_*` jest bake-time)      |
-| `REPLY_FORM_SECRET`              | opcjonalnie — HMAC linku „Odpowiedz w szablonie”; bez tego używany jest `BREVO_API_KEY`            |
+| Name                             | Value                                                                                                                 |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`           | `https://piotrkulbacki.com`                                                                                           |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID`  | opcjonalnie — GA4 `G-…` (tylko **production** + po zgodzie; Consent Mode v2 — `docs/Analytics.md`)                    |
+| `NEXT_PUBLIC_FACEBOOK_APP_ID`    | opcjonalnie — Meta App ID (`fb:app_id` w OG; `docs/SEO.md`)                                                           |
+| `BREVO_API_KEY`                  | z Brevo → SMTP & API → API keys                                                                                       |
+| `BREVO_FROM_EMAIL`               | `Piotr Kulbacki <kontakt@piotrkulbacki.com>` (domena verified)                                                        |
+| `CONTACT_TO_EMAIL`               | `it.piotr.kulbacki@gmail.com` (skrzynka, w której czytasz)                                                            |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key                                                                                         |
+| `TURNSTILE_SECRET_KEY`           | Cloudflare Turnstile secret key                                                                                       |
+| `NEXT_PUBLIC_UST_IDNR`           | USt-IdNr. (publiczny) — Impressum; **Production** + redeploy (`NEXT_PUBLIC_*` jest bake-time)                         |
+| `REPLY_FORM_SECRET`              | opcjonalnie — HMAC linku „Odpowiedz w szablonie”; wygeneruj sam (`openssl rand -base64 32`); bez tego `BREVO_API_KEY` |
 
 5. Domains: `piotrkulbacki.com` + redirect `www` → apex
 6. Deploy → smoke test `/pl` + sidebar + zdjęcia + formularz
