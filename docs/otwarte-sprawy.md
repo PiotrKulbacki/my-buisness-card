@@ -34,6 +34,18 @@
 
 - Wizytówka: opinie od prawdziwych klientów (planowane ≥ 4), bez zachęt.
 - Strona WWW wizytówki → `https://piotrkulbacki.com/de/services` (strona jest już na produkcji).
+- **Do załatwienia: osobny klucz `REPLY_FORM_SECRET` na Vercelu** (opcjonalne, ok. 5 minut).
+  - **Po co:** w mailu z formularza kontaktowego i z briefu jest link „Odpowiedz w szablonie” (strona `/pl/reply?t=…`, ważny 90 dni). Serwer podpisuje ten link kluczem (HMAC), żeby nikt nie mógł go podrobić ani zmienić adresata. Dziś podpisuje go `BREVO_API_KEY`, więc każda wymiana klucza Brevo psuje wszystkie wysłane linki, a jeden klucz służy do dwóch różnych rzeczy. Osobny `REPLY_FORM_SECRET` to rozdziela (kod: `src/lib/reply-token.ts`).
+  - **Skutek uboczny:** po zmianie linki „Odpowiedz w szablonie” z maili otrzymanych wcześniej przestaną działać (strona pokaże, że link jest nieważny). Na stare wiadomości trzeba wtedy odpowiedzieć zwykłym mailem.
+  - **Klucz nie pochodzi z żadnej usługi**, generujesz go sam. Nie wklejaj go do repo, czatu ani maila.
+  - **Instrukcja (panel Vercela):**
+    1. W Terminalu: `openssl rand -base64 32` i skopiuj wynik (ok. 44 znaki).
+    2. Vercel → projekt `my-buisness-card` → Settings → Environment Variables → Add New.
+    3. Key: `REPLY_FORM_SECRET`, Value: skopiowany ciąg, Environments: tylko **Production**, zaznacz **Sensitive** → Save.
+    4. Deployments → ostatnie wdrożenie produkcyjne → menu „⋯” → Redeploy (zmienna działa dopiero w nowym wdrożeniu).
+  - **Instrukcja (zamiast kroków 1–3, z Terminala w katalogu repo):** `openssl rand -base64 32 | tr -d '\n' | vercel env add REPLY_FORM_SECRET production --sensitive`, potem `vercel --prod` albo Redeploy w panelu.
+  - **Sprawdzenie:** wyślij sobie wiadomość przez formularz na `https://piotrkulbacki.com/pl` (kontakt), otwórz link „Odpowiedz w szablonie” z maila: formularz odpowiedzi ma się otworzyć z uzupełnionym adresatem. Po wykonaniu daj znać agentowi, żeby usunął ten punkt.
+  - Lokalnie (opcjonalnie, tylko do testów formularza odpowiedzi): w `.env.local` może być dowolna inna wartość niż na produkcji.
 
 ## 4. Zadanie w toku: standard SEO i encji (kod na produkcji, zostały kontrole po wdrożeniu)
 
@@ -58,4 +70,3 @@ Etapy (szczegóły w `docs/SEO-encje-wdrozenie.md`, sekcja 2):
 
 - Zabezpieczenia formularzy na produkcji od 2026-12-07 (PR #21): Turnstile fail-closed z kontrolą `hostname`/`action`, autoodpowiedzi bez tekstu nadawcy i z limitem na adres, odrzucanie znaków sterujących, limit długości tokenu, logi bez danych osobowych. Reguła Vercel Firewall „Rate limit form APIs” (5 POST/60 s na IP dla `/api/contact|brief|reply`) opublikowana przez Vercel CLI. Testy produkcyjne: brak tokenu → 400, 6. zapytanie → 429 z Firewall, pełny formularz z Turnstile → „Wiadomość wysłana”, brak błędów w logach; właściciel potwierdził odbiór maila i autoodpowiedzi (2026-12-07). Brief nie był testowany na żywo (ten sam mechanizm).
 - Czcionki (Geist, Geist Mono, Syne) są w repo od 2026-12-07 (`src/app/fonts/`, `next/font/local`, podzbiór Latin + Latin Extended, licencje OFL obok plików). Build nie pobiera już niczego z Google Fonts (wcześniej CI raz padł na pobieraniu Syne). Cyrylica (`/uk`) jak dotąd z czcionki systemowej.
-- Opcjonalnie (akcja właściciela): osobny `REPLY_FORM_SECRET` na Vercelu. To klucz HMAC, którym serwer podpisuje link „Odpowiedz w szablonie” w mailu z formularza (strona `/pl/reply?t=…`, ważność 90 dni); nie pochodzi z żadnej usługi, generuje się go samemu: `openssl rand -base64 32`, wpis w Vercel → Settings → Environment Variables (Production, typ Sensitive), potem redeploy. Teraz linki podpisuje `BREVO_API_KEY`, więc zmiana klucza Brevo unieważnia stare linki; ustawienie `REPLY_FORM_SECRET` jednorazowo unieważni linki z maili wysłanych wcześniej.
