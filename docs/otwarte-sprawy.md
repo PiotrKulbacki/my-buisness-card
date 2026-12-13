@@ -12,6 +12,8 @@
 - Logotypy (`public/brand/ui-lockup-*`, mastery `02`, `03`, `06`) i karta OG (`public/og.jpg`, generator `opengraph-image.tsx`) z nowym stanowiskiem „Web designer and app developer” zamiast „Software Engineer”. `siteConfig.role` czyta EN `jobTitle` z `messages/en.json`. Opis wariantów: `docs/Brand_Logo.md`.
 - Wizytówka Google: stały adres `https://maps.google.com/?cid=6497189699195385071`; stan w standardzie, sekcja 13.3.
 - Claude in Chrome działa (2026-11-27), po ustawieniu w rozszerzeniu dostępu „We wszystkich witrynach”. Wcześniejsze limity czasu wynikały z dostępu ograniczonego do `www.google.com`. W Chrome zalogowanych jest kilka kont Google; GSC piotrkulbacki.com jest na koncie właściciela `it.piotr.kulbacki@…` (w Chrome `/u/4/`), nie na koncie domyślnym.
+- Nazwa repo i projektu: `my-business-card` (GitHub `PiotrKulbacki/my-business-card`, projekt Vercel `my-business-card`, `prj_1rvwqyi7OuKMo9PKqzbqsWaQbfZs`); do 2026-12-13 obie nazwy miały literówkę `my-buisness-card`. GitHub przekierowuje stary adres repo. Stara domena `my-buisness-card.vercel.app` zostaje w projekcie jako przekierowanie 308 na `piotrkulbacki.com`.
+- Link „Odpowiedz w szablonie” w mailach z formularza kontaktowego i briefu podpisuje `REPLY_FORM_SECRET` (Vercel, tylko Production, Sensitive, od 2026-12-13; test na żywo potwierdzony przez właściciela). `BREVO_API_KEY` służy już tylko do wysyłki maili; w `src/lib/reply-token.ts` zostaje jako zapasowy klucz podpisu, gdy `REPLY_FORM_SECRET` nie jest ustawiony (np. lokalnie).
 - Skille w repo: `dev-quality` i `writing` włączone w `.claude/settings.json` (zgoda właściciela 2026-11-26).
 
 ## 2. Decyzje właściciela
@@ -34,18 +36,6 @@
 
 - Wizytówka: opinie od prawdziwych klientów (planowane ≥ 4), bez zachęt.
 - Strona WWW wizytówki → `https://piotrkulbacki.com/de/services` (strona jest już na produkcji).
-- **Do załatwienia: osobny klucz `REPLY_FORM_SECRET` na Vercelu** (opcjonalne, ok. 5 minut).
-  - **Po co:** w mailu z formularza kontaktowego i z briefu jest link „Odpowiedz w szablonie” (strona `/pl/reply?t=…`, ważny 90 dni). Serwer podpisuje ten link kluczem (HMAC), żeby nikt nie mógł go podrobić ani zmienić adresata. Dziś podpisuje go `BREVO_API_KEY`, więc każda wymiana klucza Brevo psuje wszystkie wysłane linki, a jeden klucz służy do dwóch różnych rzeczy. Osobny `REPLY_FORM_SECRET` to rozdziela (kod: `src/lib/reply-token.ts`).
-  - **Skutek uboczny:** po zmianie linki „Odpowiedz w szablonie” z maili otrzymanych wcześniej przestaną działać (strona pokaże, że link jest nieważny). Na stare wiadomości trzeba wtedy odpowiedzieć zwykłym mailem.
-  - **Klucz nie pochodzi z żadnej usługi**, generujesz go sam. Nie wklejaj go do repo, czatu ani maila.
-  - **Instrukcja (panel Vercela):**
-    1. W Terminalu: `openssl rand -base64 32` i skopiuj wynik (ok. 44 znaki).
-    2. Vercel → projekt `my-buisness-card` → Settings → Environment Variables → Add New.
-    3. Key: `REPLY_FORM_SECRET`, Value: skopiowany ciąg, Environments: tylko **Production**, zaznacz **Sensitive** → Save.
-    4. Deployments → ostatnie wdrożenie produkcyjne → menu „⋯” → Redeploy (zmienna działa dopiero w nowym wdrożeniu).
-  - **Instrukcja (zamiast kroków 1–3, z Terminala w katalogu repo):** `openssl rand -base64 32 | tr -d '\n' | vercel env add REPLY_FORM_SECRET production --sensitive`, potem `vercel --prod` albo Redeploy w panelu.
-  - **Sprawdzenie:** wyślij sobie wiadomość przez formularz na `https://piotrkulbacki.com/pl` (kontakt), otwórz link „Odpowiedz w szablonie” z maila: formularz odpowiedzi ma się otworzyć z uzupełnionym adresatem. Po wykonaniu daj znać agentowi, żeby usunął ten punkt.
-  - Lokalnie (opcjonalnie, tylko do testów formularza odpowiedzi): w `.env.local` może być dowolna inna wartość niż na produkcji.
 
 ## 4. Zadanie w toku: standard SEO i encji (kod na produkcji, zostały kontrole po wdrożeniu)
 
