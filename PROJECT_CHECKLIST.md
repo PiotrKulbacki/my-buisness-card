@@ -2,7 +2,7 @@
 
 **Marka:** Piotr Kulbacki · **Produkt:** Lyamo  
 **Stack:** Next.js (App Router) + TypeScript + Tailwind + Motion + next-intl · **Hosting:** Vercel  
-**Repo:** [PiotrKulbacki/my-buisness-card](https://github.com/PiotrKulbacki/my-buisness-card)  
+**Repo:** [PiotrKulbacki/my-business-card](https://github.com/PiotrKulbacki/my-business-card)  
 **Lokalnie:** katalog `my-business-card` (root = aplikacja)
 
 **Legenda:** `[ ]` do zrobienia · `[x]` ukończone · `[~]` częściowo

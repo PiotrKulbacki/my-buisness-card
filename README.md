@@ -33,7 +33,7 @@ Otwórz [http://localhost:3000](http://localhost:3000).
 
 ## Deploy (Vercel)
 
-1. Import repo [PiotrKulbacki/my-buisness-card](https://github.com/PiotrKulbacki/my-buisness-card)
+1. Import repo [PiotrKulbacki/my-business-card](https://github.com/PiotrKulbacki/my-business-card)
 2. **Root Directory:** zostaw puste / `.` (aplikacja jest w rootcie)
 3. Env vars — patrz [`docs/DEPLOY.md`](docs/DEPLOY.md) (`NEXT_PUBLIC_UST_IDNR` lokalnie w `.env.local` i na Vercel Production + redeploy)
 
